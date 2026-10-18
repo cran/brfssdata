@@ -1,6 +1,6 @@
 Package: brfssdata
 Title: Access CDC Behavioral Risk Factor Surveillance System Data
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: 
     person("Muntasir", "Masum", , "muntasir.1124@gmail.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-4210-2844"))
@@ -22,9 +22,9 @@ VignetteBuilder: knitr
 BugReports: https://github.com/muntasirmasum/brfssdata/issues
 Language: en-US
 NeedsCompilation: no
-Packaged: 2026-08-17 15:42:24 UTC; mm992584
+Packaged: 2026-10-17 04:32:09 UTC; mm992584
 Author: Muntasir Masum [aut, cre, cph] (ORCID:
     <https://orcid.org/0000-0002-4210-2844>)
 Maintainer: Muntasir Masum <muntasir.1124@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-08-21 13:10:31 UTC
+Date/Publication: 2026-10-18 20:00:02 UTC

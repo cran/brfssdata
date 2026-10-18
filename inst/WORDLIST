@@ -4,8 +4,10 @@ BRFSS's
 CDC's
 CLI
 CMD
+COVID
 Checksums
 Codebook
+Codecov
 Dont
 DuckDB
 Graubard
@@ -44,6 +46,7 @@ UNK
 Viya
 XPORT
 ZSTD
+Zenodo
 allowlist
 allowlists
 another's
@@ -62,6 +65,7 @@ colorectal
 constructible
 curation
 data's
+doi
 dplyr
 duckdb
 epidemiologic
@@ -74,6 +78,7 @@ libname
 lifecycle
 lossy
 matcher
+md
 microdata
 mistyped
 nonresponse
@@ -96,4 +101,5 @@ tidycensus
 typo'd
 unreviewed
 unsplit
+zenodo
 zstd

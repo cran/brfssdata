@@ -353,9 +353,9 @@ behaviors.</p>
 <p>Getting at those files has traditionally meant downloading a zipped
 SAS transport archive for each year, reading it with a format-specific
 importer, and reconciling variable names by hand across years. brfssdata
-removes that step. Forty survey years, 1985 through 2024, are stored as
-compact parquet files on public releases; a year is downloaded once into
-a local cache and read from there afterwards, and every query runs
+removes that step. Forty-one survey years, 1985 through 2025, are stored
+as compact parquet files on public releases; a year is downloaded once
+into a local cache and read from there afterwards, and every query runs
 through DuckDB, so asking for two variables out of a
 three-hundred-column survey reads two columns instead of the whole
 table.</p>
@@ -464,9 +464,9 @@ years, it is filled with <code>NA</code> for those rows, and no error is
 raised.</p>
 <p>Computed weekly alcohol consumption is a clean example. The variable
 is <code>_DRNKWK1</code> in 2019 to 2021, <code>_DRNKWK2</code> in 2022
-and 2023, and <code>_DRNKWK3</code> in 2024, with a change in definition
-at each rename. Asking for the first two across 2021 to 2023 shows where
-one gives way to the other.</p>
+and 2023, and <code>_DRNKWK3</code> from 2024 on, with a change in
+definition at each rename. Asking for the first two across 2021 to 2023
+shows where one gives way to the other.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>drinks <span class="ot">&lt;-</span> <span class="fu">read_brfss</span>(<span class="dv">2021</span><span class="sc">:</span><span class="dv">2023</span>, <span class="at">vars =</span> <span class="fu">c</span>(<span class="st">&quot;_DRNKWK1&quot;</span>, <span class="st">&quot;_DRNKWK2&quot;</span>))</span>
 <span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a></span>
 <span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>drinks <span class="sc">|&gt;</span></span>
@@ -508,16 +508,16 @@ and try the stem CDC would have used in a name, since names abbreviate
 <code>doc</code>). A search that finds nothing is more often a
 vocabulary mismatch than an absent variable.</p>
 <p>The <code>years</code> column collapses runs of consecutive years, so
-<code>2005-2024</code> means every year in that span and
+<code>2005-2025</code> means every year in that span and
 <code>2011-2013, 2020</code> means a variable that appeared for three
 years, disappeared, and came back once. Reading that column carefully is
 the fastest way to spot renamed variables. Two entries with
 near-identical labels and non-overlapping year ranges are almost always
 the same question under a new name.</p>
 <p>Calling <code>brfss_vars()</code> with no pattern returns the whole
-catalog, which holds 2,128 distinct variables across the forty years.
-Restricting to particular years narrows the search, and the result here
-shows the rename pattern plainly.</p>
+catalog, which holds 2,134 distinct variables across the forty-one
+years. Restricting to particular years narrows the search, and the
+result here shows the rename pattern plainly.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">brfss_vars</span>(<span class="st">&quot;binge&quot;</span>, <span class="at">years =</span> <span class="dv">2021</span><span class="sc">:</span><span class="dv">2023</span>)</span></code></pre></div>
 <p><code>_RFBING5</code> and <code>_RFBING6</code> share a label and
 cover 2021 and then 2022 to 2023, which is the signature of a calculated
@@ -615,7 +615,7 @@ no outbound access. A blocked download fails with an error naming the
 likely cause, not a hang, and nothing partial is written to the cache.
 The prefetch recipe above is the way through. Populate the cache from an
 unrestricted machine (a survey year from 2011 on is 20 to 45 MB, 2011
-itself the largest, and all 40 years about 737 MB), copy the directory,
+itself the largest, and all 41 years about 758 MB), copy the directory,
 and set <code>options(brfssdata.cache_dir = ...)</code> on the
 restricted one. A lab or a cluster needs only one such copy, since every
 user can point the same option at a shared directory. Variable discovery
@@ -742,17 +742,18 @@ entries come back from one call.</p>
 <span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="co">#&gt; year(s) used.</span></span>
 <span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a><span class="co">#&gt;   Masum M (2026). _brfssdata: Access CDC Behavioral Risk Factor</span></span>
-<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a><span class="co">#&gt;   Surveillance System Data_. R package version 0.1.0,</span></span>
-<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a><span class="co">#&gt;   &lt;https://muntasirmasum.github.io/brfssdata/&gt;.</span></span>
-<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a><span class="co">#&gt;   Centers for Disease Control and Prevention (CDC). Behavioral Risk</span></span>
-<span id="cb26-11"><a href="#cb26-11" tabindex="-1"></a><span class="co">#&gt;   Factor Surveillance System Survey Data. Atlanta, Georgia: U.S.</span></span>
-<span id="cb26-12"><a href="#cb26-12" tabindex="-1"></a><span class="co">#&gt;   Department of Health and Human Services, Centers for Disease Control</span></span>
-<span id="cb26-13"><a href="#cb26-13" tabindex="-1"></a><span class="co">#&gt;   and Prevention, [appropriate year].</span></span>
-<span id="cb26-14"><a href="#cb26-14" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb26-15"><a href="#cb26-15" tabindex="-1"></a><span class="co">#&gt; To see these entries in BibTeX format, use &#39;print(&lt;citation&gt;,</span></span>
-<span id="cb26-16"><a href="#cb26-16" tabindex="-1"></a><span class="co">#&gt; bibtex=TRUE)&#39;, &#39;toBibtex(.)&#39;, or set</span></span>
-<span id="cb26-17"><a href="#cb26-17" tabindex="-1"></a><span class="co">#&gt; &#39;options(citation.bibtex.max=999)&#39;.</span></span></code></pre></div>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a><span class="co">#&gt;   Surveillance System Data_. doi:10.32614/CRAN.package.brfssdata</span></span>
+<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a><span class="co">#&gt;   &lt;https://doi.org/10.32614/CRAN.package.brfssdata&gt;. R package version</span></span>
+<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a><span class="co">#&gt;   0.1.1, &lt;https://muntasirmasum.github.io/brfssdata/&gt;.</span></span>
+<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb26-11"><a href="#cb26-11" tabindex="-1"></a><span class="co">#&gt;   Centers for Disease Control and Prevention (CDC). Behavioral Risk</span></span>
+<span id="cb26-12"><a href="#cb26-12" tabindex="-1"></a><span class="co">#&gt;   Factor Surveillance System Survey Data. Atlanta, Georgia: U.S.</span></span>
+<span id="cb26-13"><a href="#cb26-13" tabindex="-1"></a><span class="co">#&gt;   Department of Health and Human Services, Centers for Disease Control</span></span>
+<span id="cb26-14"><a href="#cb26-14" tabindex="-1"></a><span class="co">#&gt;   and Prevention, [appropriate year].</span></span>
+<span id="cb26-15"><a href="#cb26-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb26-16"><a href="#cb26-16" tabindex="-1"></a><span class="co">#&gt; To see these entries in BibTeX format, use &#39;print(&lt;citation&gt;,</span></span>
+<span id="cb26-17"><a href="#cb26-17" tabindex="-1"></a><span class="co">#&gt; bibtex=TRUE)&#39;, &#39;toBibtex(.)&#39;, or set</span></span>
+<span id="cb26-18"><a href="#cb26-18" tabindex="-1"></a><span class="co">#&gt; &#39;options(citation.bibtex.max=999)&#39;.</span></span></code></pre></div>
 <p>The second entry is CDC’s recommended form for the data itself.
 Replace <code>[appropriate year]</code> with the survey year or years
 you analyzed, and repeat the citation for each year if your journal

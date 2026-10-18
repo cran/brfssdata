@@ -1,3 +1,47 @@
+# brfssdata 0.1.1
+
+* BRFSS 2025 is available: 356,158 respondents from 47 states, the
+  District of Columbia, Guam, and Puerto Rico. CDC excluded California,
+  Mississippi, Nevada, and the US Virgin Islands from the 2025 public
+  file for collecting too little data, and the 2024 file has no
+  Tennessee respondents, so pooling 2024 with 2025 names all five
+  jurisdictions in the state-participation warning. The year reaches
+  installed versions through the data manifest without upgrading.
+* Three 2025 questionnaire changes are worth knowing before pooling
+  years. The respondent sex questions (`LANDSEX4`, `CELLSEX4`) accept
+  only male or female, and the call ends for anyone who gives neither,
+  so the 2025 sample has no counterpart to the don't-know and refused
+  answers earlier years recorded. The child-sex item (`RCSBORG1`) offers
+  only boy or girl, and the 2024 file carries its predecessors
+  (`RCSGEND1`, `RCSXBRTH`) with no values at all. `COVIDWHN`'s label in
+  CDC's file says first COVID-19 vaccination, but CDC's 2025 codebook
+  asks for the most recent one.
+* The crosswalk gains the 2025 renames (`LANDSEX4`, `CELLSEX4`,
+  `NOBCUSE9`, and `TYPCNT10`, whose stem CDC shortened to fit SAS's
+  eight-character limit) and a new child-sex family linking `RCSGENDR`,
+  `RCSGEND1`, and `RCSBORG1`; all are verified against CDC's codebooks.
+  The notes for `EXERANY2` and `CVDEXR03` now give the 2001 wording
+  changes as the reason they are not comparable with their
+  predecessors; the earlier notes blamed a don't-know recode that CDC's
+  2000 codebook shows never happened.
+* The data manifest now records upstream provenance for every annual
+  asset: the CDC download URL of the source SAS Transport zip, that
+  file's sha256 and size as downloaded, the download and processing
+  dates, and the row and column counts of the published parquet. The
+  fields are additive within manifest schema 2, so installed versions
+  that predate them read the new manifest unchanged (#1).
+* `brfss_year_info()` reports the CDC source file behind each year:
+  new `source_file`, `source_format`, and `source_sha256` columns plus
+  a `downloaded` date, joined from the same build-pipeline provenance
+  record as the manifest (#5).
+* `brfss_year_info()$codebook_url` for 1989 now points at CDC's web
+  archive, where CDC moved that year's documentation page in August
+  2026; the live address returns 404 to scripts. The year inventory is
+  fetched from the data-meta release, so installed versions pick the
+  corrected address up without upgrading. The datasets article and the
+  README no longer describe a 1984 public-use file as available. Its
+  documentation is archived, but the file itself is no longer served.
+
 # brfssdata 0.1.0
 
 Initial CRAN release.
