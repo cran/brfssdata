@@ -1,3 +1,68 @@
+# brfssdata 0.2.0
+
+* `brfss_harmonize()` follows one measure across CDC's renames. It
+  coalesces the generations of a rename family into one column named
+  for the concept (`acehurt` from `ACEHURT` and `ACEHURT1`) and keeps
+  the originals. Before it does, it reads the crosswalk's `comparable`
+  verdicts for the years in the data, link by link, and refuses a span
+  that crosses a changed or unreviewed definition, naming the link and
+  quoting the crosswalk's note (`brfssdata_comparability_error`). A
+  family with a break in its history still pools when the years stay on
+  one side of it. `force = TRUE` pools anyway and warns. It takes a
+  tibble from `read_brfss()` or a design from `brfss_design()` (#6).
+* `brfss_design()` gains `harmonize`, which adds a family's generations
+  to the read without their being listed in `vars`, refuses a broken
+  span before anything is downloaded, and coalesces after missing-type
+  codes are cleared and before labels are applied. The harmonized
+  column keeps its numeric codes under `labels`.
+* The rename note from `read_brfss()` now names only the sibling
+  generations a request left out. Reading a whole family by name, which
+  is what harmonizing needs, no longer raises it.
+* `labels = "haven"` in `read_brfss()` and `brfss_design()` returns
+  haven's labelled columns, for handing data to Stata, SPSS, or the
+  labelled and ipumsr packages. The values stay CDC's codes, the value
+  labels ride along, and each column the variable catalog describes
+  carries that description as its variable label. Nothing is recoded,
+  so the mode labels what a factor cannot: partial maps such as
+  `PHYSHLTH`, where 77, 88, and 99 get names and the day counts stay
+  numbers, and formats that give several codes the same label. A code
+  with two labels, a code set that differs across the requested years,
+  and wording that changed meaning still keep plain codes. haven is
+  suggested, not required, and its absence is reported before anything
+  is downloaded (#8).
+* `brfss_scales` is a new bundled table of how CDC stores its
+  calculated variables: the divisor for each variable and year, with
+  the unit, for 60 variables and 284 variable-years from 1987 to 2025.
+  CDC stores these as whole numbers with implied decimals (a stored
+  2704 in `_BMI5` is 27.04), and the scale does not follow the name:
+  `_BMI2` is stored times 10 in 2000, times 10,000 in 2001, and times
+  100 in 2002; `HTM` and `WTKG` are true meters and kilograms in 2001
+  and hundredths from 2002; `_PACKDAY` is true packs in 2022 and
+  hundredths in 2024. Each divisor was found by recomputing the
+  variable from the raw answers in the same year's file, and CDC's own
+  wording is quoted beside it. Where the two disagree the table follows
+  the file and says so: CDC's 2005 codebook gives the 2002 to 2009
+  fruit and vegetable servings two implied decimals, and the files hold
+  one. The package still never rescales (#11).
+* `brfss_codebook()` cards report the stored scale from `brfss_scales`,
+  year by year where a name's scale moved, and gain a `scale`
+  list-column.
+* `brfss_vars()` gains a `scale` column that says how each calculated
+  variable is stored, in the words the cards use: `"divide by 100,
+  kg/m^2"` for `_BMI5`, every scale with its years where a name's scale
+  moved, and `NA` for a variable with no entry in `brfss_scales`. With
+  `years`, it describes those years only. Valid ranges are still not
+  recorded; CDC's codebook for the year remains the source for them.
+* `?brfss_missing_codes` now says what `na = TRUE` does with code 7 on
+  `SOMALE` and `SOFEMALE`, "I don't know the answer". It is an answer
+  option read to respondents, so it stays a value, while code 9,
+  Refused, is cleared. The behavior is unchanged.
+* A *Mapping state estimates* article draws 2023 fair-or-poor health by
+  state twice, crude and age-adjusted, on Census boundaries from
+  tigris: estimates for every reporting area from one design, the
+  checks for areas with no data or no polygon, a classed scale with an
+  explicit no-data class, and what a map of estimates hides.
+
 # brfssdata 0.1.1
 
 * BRFSS 2025 is available: 356,158 respondents from 47 states, the
@@ -614,9 +679,9 @@ Initial CRAN release.
   and their `_LCPWTV1` to `_LCPWTV3` final weights are unsupported;
   the hosted annual files do not include those weights. The
   module-weight confinement check covers the reachable cases; curated
-  module-to-weight metadata is 0.2.0 work.
+  module-to-weight metadata is 0.3.0 work.
 * Data releases are not immutable snapshots. A corrected year replaces
   the published bytes under the same tag; the manifest checksum and
   the daily cache recheck notice the change, but an analysis cannot
   yet pin itself to an exact prior snapshot. Versioned snapshots are
-  0.2.0 work.
+  0.3.0 work.

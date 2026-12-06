@@ -53,6 +53,13 @@ try({
 #   ) |>
 #   arrange(year)
 
+## ----harmonize----------------------------------------------------------------
+# drinks <- brfss_harmonize(drinks, "drnkwk")
+# 
+# drinks |>
+#   summarise(n = n(), harmonized = sum(!is.na(drnkwk)), .by = year) |>
+#   arrange(year)
+
 ## ----search-------------------------------------------------------------------
 # brfss_vars("smok")
 

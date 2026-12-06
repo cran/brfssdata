@@ -58,6 +58,7 @@ cdc
 checkable
 checksummed
 checksums
+choropleth
 codebook
 codebooks
 codec
@@ -73,10 +74,13 @@ filesystem
 flagger
 gapped
 https
+ipumsr
+labelled
 libcurl
 libname
 lifecycle
 lossy
+lwgeom
 matcher
 md
 microdata
@@ -98,6 +102,7 @@ syntaxes
 tibble
 tibbles
 tidycensus
+tigris
 typo'd
 unreviewed
 unsplit

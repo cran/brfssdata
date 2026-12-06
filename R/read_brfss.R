@@ -62,6 +62,19 @@
 #'   variables; read those years separately if you want each year's own
 #'   wording. Levels come from the newest requested year, so purely
 #'   cosmetic rewording is shown in CDC's most recent phrasing.
+#'   `"haven"` returns [haven::labelled()] columns in place of factors,
+#'   for handing the data to tools that read labelled data (Stata and
+#'   SPSS files written with haven, the labelled and ipumsr packages):
+#'   the values stay CDC's codes, the value labels ride along, and each
+#'   column the variable catalog describes also carries that description
+#'   as its variable label. Because nothing is recoded, this mode asks
+#'   less of a format. A partial map is labelled (`PHYSHLTH` gets names
+#'   for 77, 88, and 99 and keeps its day counts), and so is a format
+#'   that gives several codes the same label. A variable still keeps
+#'   plain codes when one code carries two labels, when its code set
+#'   differs across the requested years, or when its wording changed
+#'   meaning, which raises the same warning. This mode needs the haven
+#'   package.
 #'   Identifier and design columns (`_STATE`, the
 #'   weights, strata, and PSU) always keep numeric codes so filters like
 #'   `_STATE == 6` keep working. See [brfss_labels()] for the catalog.
@@ -405,10 +418,20 @@ note_renames <- function(dat, vars, years) {
     if (length(empty_years) == 0) {
       next
     }
-    sib <- fam[fam$variable != v & fam$year %in% empty_years, , drop = FALSE]
+    # Only a sibling the request left out is a trap. One that was
+    # requested alongside has its years in hand already, which is what
+    # reading a whole family (by name, or through harmonize in
+    # brfss_design()) looks like, and a note there would point the
+    # reader at a column they are holding.
+    sib <- fam[
+      !fam$variable %in% requested & fam$year %in% empty_years,
+      ,
+      drop = FALSE
+    ]
     if (nrow(sib) == 0) {
       next
     }
+    empty_years <- sort(unique(sib$year))
     sib_txt <- vapply(
       split(sib$year, sib$variable),
       summarize_years,
